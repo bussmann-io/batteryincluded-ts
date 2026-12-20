@@ -15,7 +15,7 @@ export function filterToSearchParams(filter: Filter): URLSearchParams {
     if (Array.isArray(value)) {
       value.forEach(v => searchParams.append(key, v))
     }
-    else if (value) {
+    else if (value || value === 0) {
       searchParams.append(key, value.toString())
     }
   }
@@ -34,6 +34,10 @@ export function searchParamsToFilter(searchParams: URLSearchParams): Filter {
   const filter: Filter = {}
 
   for (const [key, value] of searchParams.entries()) {
+    if (!key.startsWith('f[')) {
+      continue
+    }
+
     if (key.endsWith('[]')) {
       if (!filter[key]) {
         filter[key] = []
@@ -41,7 +45,7 @@ export function searchParamsToFilter(searchParams: URLSearchParams): Filter {
 
       (filter[key] as string[]).push(value)
     }
-    else {
+    else if (value.trim() && Number.isFinite(Number(value))) {
       filter[key] = Number(value)
     }
   }

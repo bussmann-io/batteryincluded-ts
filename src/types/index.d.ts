@@ -44,4 +44,8 @@ export type SimilarSearch = components['schemas']['GetApiV1CollectionsDocumentsS
  */
 export type Presets = components['schemas']['GetApiV1CollectionsDocumentsPresets']
 
+export type CartRecommendations = components['schemas']['GetApiV1CollectionsDocumentsRecommendationsCart']
+
+export type Pdp = components['schemas']['GetApiV1CollectionsDocumentsPdp']
+
 export * from './filters'

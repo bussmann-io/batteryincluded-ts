@@ -1,4 +1,5 @@
 import type { paths } from 'batteryincluded'
+import type { Middleware } from 'openapi-fetch'
 
 import createOpenAPIClient from 'openapi-fetch'
 
@@ -28,6 +29,24 @@ export const buildBaseUrl = (collection: string) => `https://api.batteryincluded
  */
 export const buildHeaders = (apiKey: string) => ({ 'X-BI-API-KEY': apiKey })
 
+const ndjsonPaths = ['/import', '/update']
+
+const ndjsonMiddleware: Middleware = {
+  async onRequest({ request, schemaPath }) {
+    if (!ndjsonPaths.includes(schemaPath)) {
+      return
+    }
+
+    const documents = await request.json() as unknown[]
+
+    request.headers.set('Content-Type', 'application/x-ndjson')
+
+    return new Request(request, {
+      body: `\n${documents.map(document => JSON.stringify(document)).join('\n')}\n`,
+    })
+  },
+}
+
 /**
  * Creates an OpenAPI client for interacting with the BatteryIncluded API.
  *
@@ -36,8 +55,12 @@ export const buildHeaders = (apiKey: string) => ({ 'X-BI-API-KEY': apiKey })
  * @returns A typed OpenAPI client instance for making API requests.
  */
 export function createClient<customPaths extends object = paths>(config: BatteryIncludedClientConfig) {
-  return createOpenAPIClient<customPaths>({
+  const client = createOpenAPIClient<customPaths>({
     baseUrl: buildBaseUrl(config.collection),
     headers: buildHeaders(config.apiKey),
   })
+
+  client.use(ndjsonMiddleware)
+
+  return client
 }

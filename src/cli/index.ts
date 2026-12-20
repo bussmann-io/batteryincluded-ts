@@ -41,7 +41,7 @@ const command = defineCommand({
 
     recommendationId: {
       type: 'string',
-      description: 'The ID of the document to scan for generating recommendation types.',
+      description: 'The ID of the document to scan for generating recommendation and product page types.',
       required: false,
     },
 

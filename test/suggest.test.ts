@@ -17,13 +17,13 @@ describe('suggest endpoint', () => {
     ])
   })
 
-  it('errors when the query is missing', async () => {
+  it('returns suggestions without a query', async () => {
     const client = createTestClient()
     const { data, error } = await client.GET('/suggest', {
       params: { query: {} },
     })
 
-    expect(data).toBeUndefined()
-    expect(error).toBeDefined()
+    expect(error).toBeUndefined()
+    expect(data?.length).toBeGreaterThan(0)
   })
 })

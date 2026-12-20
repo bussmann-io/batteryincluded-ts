@@ -68,18 +68,121 @@ The SDK provides type-safe access to the following BatteryIncluded API endpoints
 - `/highlights`: Endpoint for retrieving query highlights.
 - `/suggest`: Endpoint for getting search suggestions based on a text query.
 - `/recommendations`: Endpoint for getting product recommendations based on a document ID.
-- `/recommendations/cart`: Endpoint for getting product recommendations based on a cart ID.
-- `/similar-search`: Endpoint for finding similar products based on a text query.
+- `/recommendations/cart`: Endpoint for getting product recommendations based on the document IDs in a cart.
+- `/pdp`: Endpoint for getting a product with its variants, AI texts and recommendations in one request. The AI texts are `null` until BatteryIncluded activates them for your collection.
+- `/similar-search`: Endpoint for finding search queries that are similar to a text query.
 - `/presets`: Endpoint for retrieving available search presets.
+- `/import`: Endpoint for creating and updating documents.
+- `/update`: Endpoint for changing single fields of existing documents.
+- `/delete`: Endpoint for deleting documents by ID.
+
+### Search Options
+
+The generated types include the search term, paging and the filters of your collection. Filters are written as `f[field]`.
+
+```ts
+const { data } = await client.GET('/browse', {
+  params: {
+    query: {
+      'q': 'sofa',
+      'page': 2,
+      'f[_product.price][from]': 100,
+      'f[_product.price][till]': 500,
+      'f[_product_i18n.manufacturer][]': ['Acme', 'Bright'],
+    }
+  }
+})
+```
+
+Other options, such as sorting or the language, depend on your collection. Add them to the [probe config](#custom-probe-config) to get types for them.
+
+### Similar Searches
+
+`/similar-search` answers with a list of `searches`. For a single letter, it answers with an empty list instead, so check for `searches` first.
+
+```ts
+const { data } = await client.GET('/similar-search', {
+  params: {
+    query: {
+      q: 'sofa',
+    }
+  }
+})
+
+const searches = data && 'searches' in data ? data.searches : []
+```
+
+### Errors
+
+The API answers errors with an HTML page, so `error` is a text. Use `response.status` to tell errors apart.
+
+```ts
+const { data, error, response } = await client.GET('/pdp', {
+  params: {
+    query: {
+      id: 'PRODUCT-1002',
+    }
+  }
+})
+
+if (error) {
+  console.error(response.status, error)
+}
+```
+
+### Uploading Documents
+
+Uploads send the same requests as the official PHP SDK. They have not been tested against the live API yet.
+
+`/import` creates the given documents or merges them into existing ones.
+
+```ts
+await client.POST('/import', {
+  body: [
+    { id: 'PRODUCT-1002', type: 'PRODUCT', _PRODUCT: { name: 'Sofa', price: 899 } },
+  ]
+})
+```
+
+With `full: 1`, it also deletes every document that is not part of the request.
+
+```ts
+await client.POST('/import', { params: { query: { full: 1 } }, body: documents })
+```
+
+Large catalogs can be split into several requests with the same `transactionId`. The request with `transactionCompleted: 1` deletes every document that was not part of them.
+
+```ts
+await client.POST('/import', { params: { query: { transactionId: 'import-1' } }, body: firstDocuments })
+await client.POST('/import', { params: { query: { transactionId: 'import-1', transactionCompleted: 1 } }, body: lastDocuments })
+```
+
+`/update` changes only the given fields.
+
+```ts
+await client.PATCH('/update', {
+  body: [
+    { id: 'PRODUCT-1002', type: 'PRODUCT', _PRODUCT: { price: 849 } },
+  ]
+})
+```
+
+`/delete` removes documents by ID.
+
+```ts
+await client.DELETE('/delete', { body: ['PRODUCT-1002'] })
+```
 
 ## Type Generation
 
 The SDK includes a CLI tool that generates TypeScript types based on the responses from your BatteryIncluded collection.
 This is a workaround to provide type safety for the API responses, as BatteryIncluded does not currently provide an OpenAPI schema.
 
-In order to generate the types for these endpoints, the CLI will attempt to discover the schema by making requests to the API. For the `/recommendations` endpoint, it requires a document ID to generate recommendations. If no document ID is provided via the `--recommendation-id` flag, the CLI will automatically fetch the first document from the `/browse` endpoint to use its ID for generating recommendation types.
+In order to generate the types for these endpoints, the CLI will attempt to discover the schema by making requests to the API. The `/recommendations`, `/recommendations/cart` and `/pdp` endpoints require a document ID. If no document ID is provided via the `--recommendation-id` flag, the CLI will automatically use the first document from the `/browse` endpoint. For `/pdp`, it uses the first ten documents, because a single document rarely has every field.
 
-The query used for the `/suggest` and `/similar-search` endpoints can be customized using the `--suggest-query` flag, which defaults to 'a' to ensure it returns results for discovery.
+The CLI only reads from your collection. It never calls `/import`, `/update` and `/delete`, their types come from examples. AI texts and similar searches have an example as well, because your collection may not have any yet.
+
+The query used for the `/suggest` and `/similar-search` endpoints can be customized using the `--suggest-query` flag. It defaults to 'a' for `/suggest` to ensure it returns results for discovery. For `/similar-search` it defaults to 'sofa', because that endpoint needs a whole word.
 
 ### Custom Probe Config
 
@@ -92,18 +195,23 @@ import { defineCodegenConfig } from 'batteryincluded'
 export default defineCodegenConfig({
   '/browse': {
     query: {
-      page: 1,
+      'page': 1,
       // Load more documents for better schema discovery
-      per_page: 100,
+      'per_page': 100,
+      'sort': '_product.price:asc',
+      'v[locale]': 'de',
     },
   },
   '/suggest': {
     query: {
-      q: 'custom search term'
+      'q': 'custom search term',
+      'v[locale]': 'de',
     }
   }
 })
 ```
+
+If your collection has translated filters, `/suggest` needs `v[locale]`. Without it, the API answers with an error and the endpoint is missing in the generated types.
 
 For more information on the code generator and how to customize the probe configuration, see the [AutoDisco](https://github.com/bussmann-io/autodisco) documentation.
 

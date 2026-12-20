@@ -2,11 +2,7 @@ import { http, HttpResponse } from 'msw'
 
 export const handlers = [
   http.get('https://api.batteryincluded.io/api/v1/collections/customer.example.com/documents/suggest', ({ request }) => {
-    const query = new URL(request.url).searchParams.get('q')?.trim()
-
-    if (!query) {
-      return HttpResponse.json({ message: 'Query parameter "q" is required.' }, { status: 400 })
-    }
+    const query = new URL(request.url).searchParams.get('q')?.trim() ?? 'sofa'
 
     return HttpResponse.json([
       {

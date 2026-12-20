@@ -35,7 +35,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "autodisco": "^2.1.1",
+    "autodisco": "^2.2.0",
     "c12": "^4.0.0-rc.4",
     "citty": "^0.2.2",
     "defu": "^6.1.7",

@@ -9,9 +9,20 @@ describe('similar-search endpoint', () => {
       params: { query: { q: 'sofa' } },
     })
 
+    const searches = data && 'searches' in data ? data.searches : []
+
     expect(error).toBeUndefined()
-    expect(data?.[0]?.q).toBe('sofa')
-    expect(data?.[0]?.hits).toBeGreaterThan(0)
+    expect(searches[0]?.q).toBe('sofa')
+    expect(searches[0]?.hits).toBeGreaterThan(0)
+  })
+
+  it('returns an empty list for a single letter', async () => {
+    const client = createTestClient()
+    const { data } = await client.GET('/similar-search', {
+      params: { query: { q: 's' } },
+    })
+
+    expect(data).toEqual([])
   })
 
   it('errors when the query is missing', async () => {

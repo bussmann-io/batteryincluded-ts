@@ -5,16 +5,22 @@ export const handlers = [
     const query = new URL(request.url).searchParams.get('q')?.trim()
 
     if (!query) {
-      return HttpResponse.json({ message: 'Query parameter "q" is required.' }, { status: 400 })
+      return HttpResponse.html('<h1>Missing parameter</h1>', { status: 400 })
     }
 
-    return HttpResponse.json([
-      {
-        q: query,
-        count: 123,
-        hits: 456,
-        highlighted: 'Highlighted text',
-      },
-    ])
+    if (query.length === 1) {
+      return HttpResponse.json([])
+    }
+
+    return HttpResponse.json({
+      searches: [
+        {
+          q: query,
+          count: 123,
+          hits: 456,
+          highlighted: 'Highlighted text',
+        },
+      ],
+    })
   }),
 ]

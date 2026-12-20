@@ -1,6 +1,6 @@
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
-  - autodisco@2.1.1
+  - autodisco@2.2.0
 
 trustPolicy: no-downgrade
 trustPolicyExcludePrune: true

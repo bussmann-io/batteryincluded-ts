@@ -69,7 +69,16 @@ export const handlers = [
     const id = new URL(request.url).searchParams.get('id')?.trim()
 
     if (!id) {
-      return HttpResponse.json({ message: 'Query parameter "id" is required.' }, { status: 400 })
+      return HttpResponse.html('<h1>Missing parameter</h1>', { status: 400 })
+    }
+
+    return HttpResponse.json(recommendations)
+  }),
+  http.get('https://api.batteryincluded.io/api/v1/collections/customer.example.com/documents/recommendations/cart', ({ request }) => {
+    const ids = new URL(request.url).searchParams.getAll('ids[]')
+
+    if (ids.length === 0) {
+      return HttpResponse.html('<h1>Missing parameter</h1>', { status: 400 })
     }
 
     return HttpResponse.json(recommendations)

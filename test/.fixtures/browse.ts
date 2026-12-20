@@ -115,6 +115,13 @@ export const handlers = [
           field_label: 'Manufacturer',
           field_unit: '',
         },
+        {
+          field_name: '_product.price',
+          stats: { max: 899, min: 129 },
+          type: 'range',
+          field_label: 'Price',
+          field_unit: '€',
+        },
       ],
       found: documents.length,
       found_docs: documents.length,
