@@ -2,7 +2,7 @@
   "name": "batteryincluded",
   "type": "module",
   "version": "1.1.0",
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.31.0",
   "description": "A TypeScript client for the BatteryIncluded API",
   "author": "Frederik Bußmann <frederik@bussmann.io>",
   "license": "MIT",
@@ -36,7 +36,7 @@
   },
   "dependencies": {
     "autodisco": "^2.2.0",
-    "c12": "^4.0.0-rc.4",
+    "c12": "^4.0.0-rc.5",
     "citty": "^0.2.2",
     "defu": "^6.1.7",
     "dotenv": "^18.0.10",
@@ -46,9 +46,9 @@
   "devDependencies": {
     "@antfu/eslint-config": "^9.5.1",
     "@types/node": "^24.19.5",
-    "eslint": "^10.16.0",
-    "msw": "^3.0.10",
-    "obuild": "^0.4.45",
+    "eslint": "^10.17.0",
+    "msw": "^3.0.13",
+    "obuild": "^0.4.46",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }
